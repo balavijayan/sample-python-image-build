@@ -1,0 +1,38 @@
+name: "wiz-cli"
+on: [pull_request]
+jobs:
+  wiz-cli-scan:
+    name: "Wiz CLI scan"
+    runs-on: ubuntu-latest
+    env:
+      SCAN_PATH: "."                                # Path in the repo to scan and build from
+      TAG: "docker-tag"                             # Image tag (remove image steps if you have no Dockerfile)
+      IAC_POLICY: "Default IaC policy"              # Wiz CLI policy for the directory scan
+      IMAGE_POLICY: "Default vulnerabilities policy" # Wiz CLI policy for the image scan
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v2
+
+      - name: Download Wiz CLI
+        run: curl -o wizcli https://downloads.wiz.io/v1/wizcli/latest/wizcli-linux-amd64 && chmod +x wizcli
+
+      - name: Wiz CLI directory / IaC scan
+        env:
+          WIZ_CLIENT_ID: ${{ secrets.WIZ_CLIENT_ID }}
+          WIZ_CLIENT_SECRET: ${{ secrets.WIZ_CLIENT_SECRET }}
+        run: ./wizcli scan dir $SCAN_PATH --policies "$IAC_POLICY"
+
+      - name: Build the Docker image
+        run: cd $SCAN_PATH && docker build . --tag $TAG
+
+      - name: Wiz CLI container image scan
+        env:
+          WIZ_CLIENT_ID: ${{ secrets.WIZ_CLIENT_ID }}
+          WIZ_CLIENT_SECRET: ${{ secrets.WIZ_CLIENT_SECRET }}
+        run: ./wizcli scan container-image $TAG --policies "$IMAGE_POLICY"
+
+      - name: Fetch digest of Docker image for Graph enrichment
+        run: ./wizcli tag $TAG
