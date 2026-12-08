@@ -1,4 +1,4 @@
-name: wiz-scan
+name: wiz-test-report
 
 on:
   pull_request:
