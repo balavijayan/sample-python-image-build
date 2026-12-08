@@ -1,0 +1,19 @@
+
+name: Wiz Container Security Scan
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  wiz-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify Workflow Trigger
+        run: echo "GitHub Actions workflow triggered successfully"
