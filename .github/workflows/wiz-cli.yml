@@ -8,7 +8,7 @@ jobs:
       SCAN_PATH: "."                                # Path in the repo to scan and build from
       TAG: "docker-tag"                             # Image tag (remove image steps if you have no Dockerfile)
       IAC_POLICY: "Default IaC policy"              # Wiz CLI policy for the directory scan
-      IMAGE_POLICY: "Default vulnerabilities policy" # Wiz CLI policy for the image scan
+      IMAGE_POLICY: "test_block" # Wiz CLI policy for the image scan
     defaults:
       run:
         shell: bash
