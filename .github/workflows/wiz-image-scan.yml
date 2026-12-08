@@ -1,0 +1,37 @@
+name: wiz-image-scan
+on:
+  push:
+    branches: [main]   # adjust to your branches
+
+jobs:
+  build-scan-push:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: myorg/myapp:${{ github.sha }}
+      POLICY: "Default vulnerabilities policy"   # or your own CI/CD policy name
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build . --tag $IMAGE
+
+      - name: Download Wiz CLI
+        run: curl -o wizcli https://downloads.wiz.io/v1/wizcli/latest/wizcli-linux-amd64 && chmod +x wizcli
+
+      - name: Wiz scan (fails the job on policy violation)
+        env:
+          WIZ_CLIENT_ID: ${{ secrets.WIZ_CLIENT_ID }}
+          WIZ_CLIENT_SECRET: ${{ secrets.WIZ_CLIENT_SECRET }}
+        run: ./wizcli scan container-image $IMAGE --policies "$POLICY"
+
+      # Only runs if the scan passed
+      - name: Push image
+        run: |
+          echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login -u "${{ secrets.REGISTRY_USER }}" --password-stdin
+          docker push $IMAGE
+
+      - name: Tag image in Wiz (graph enrichment)
+        env:
+          WIZ_CLIENT_ID: ${{ secrets.WIZ_CLIENT_ID }}
+          WIZ_CLIENT_SECRET: ${{ secrets.WIZ_CLIENT_SECRET }}
+        run: ./wizcli tag $IMAGE
