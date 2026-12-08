@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       IMAGE: myorg/myapp:${{ github.sha }}
-      POLICY: "Default vulnerabilities policy"   # or your own CI/CD policy name
+      POLICY: "test_block"   # or your own CI/CD policy name
     steps:
       - uses: actions/checkout@v4
 
